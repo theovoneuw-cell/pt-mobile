@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; worker-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'" />
+<title>Patrimoine</title>
+<meta name="robots" content="noindex, nofollow, noarchive" />
+<meta name="referrer" content="no-referrer" />
+<meta name="format-detection" content="telephone=no" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Patrimoine" />
+<link rel="apple-touch-icon" href="icone.png" />
+<link rel="icon" href="icone.png" />
+<link rel="preload" href="fonts/mona-latin.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="styles.css" />
+<script src="theme.js"></script>
+</head>
+<body>
+
+<div class="app">
+
+  <nav class="rail" aria-label="Navigation principale">
+    <div class="titre"><b>Patrimoine</b><span class="doux petit" id="brandSub"></span></div>
+    <button class="nav-item" data-view="dashboard">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path pathLength="1" d="M3.5 11 12 4l8.5 7"/><path pathLength="1" d="M6 9.5V20h12V9.5"/></svg>
+      <span>Accueil</span>
+    </button>
+    <button class="nav-item" data-view="supports">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path pathLength="1" d="M4 6h16M4 12h16M4 18h10"/></svg>
+      <span>Supports</span>
+    </button>
+    <button class="nav-item" data-view="projection">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path pathLength="1" d="M4 4v16h16"/><path pathLength="1" d="m8 15 4-5 3 3 5-7"/></svg>
+      <span>Projection</span>
+    </button>
+    <button class="nav-item" data-view="reglages">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path pathLength="1" d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle pathLength="1" cx="16" cy="7" r="2.6"/><circle pathLength="1" cx="8" cy="17" r="2.6"/></svg>
+      <span>Réglages</span>
+    </button>
+    <div class="etat"><div><div id="lastSync">—</div><div id="syncNote"></div></div></div>
+  </nav>
+
+  <main class="main">
+    <header class="entete">
+      <div>
+        <h1 id="pageTitle">Accueil</h1>
+        <div class="maj" id="majTel"></div>
+      </div>
+      <span class="pousse"></span>
+      <button class="btn nu" id="discretBtn" aria-label="Masquer les montants" aria-pressed="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="barre" d="M4 4l16 16"/></svg>
+      </button>
+      <button class="btn" id="refreshBtn" aria-label="Actualiser">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" id="refreshIcon" aria-hidden="true"><path d="M20.5 12a8.5 8.5 0 1 1-2.5-6"/><path d="M20.5 3v5h-5"/></svg>
+        <span class="lbl">Actualiser les cours</span>
+      </button>
+      <div class="avance" id="syncProgress" hidden><i></i></div>
+    </header>
+
+    <!-- ========================================================= accueil -->
+    <section class="view" id="view-dashboard">
+      <div class="ciel accueil">
+        <div class="ciel-texte">
+          <h2 class="lecteur">Valeur du contrat</h2>
+          <div class="grand" id="heroValue"></div>
+          <div class="ciel-sous"><span id="heroJour"></span><span id="heroDelta"></span></div>
+        </div>
+        <div class="terrain" id="paysage"></div>
+      </div>
+      <div class="periodes" id="histRange" role="group" aria-label="Période">
+        <button data-r="30">1 mois</button><button data-r="90">3 mois</button><button data-r="365">1 an</button><button data-r="0">Tout</button>
+      </div>
+
+      <div class="page">
+        <section class="bloc">
+          <header><h2>Du versé à la valeur</h2></header>
+          <div id="compte"></div>
+        </section>
+        <section class="bloc">
+          <header><h2>Où est l'argent</h2><span class="doux petit" id="mosaiqueNote"></span></header>
+          <div class="mosaique" id="mosaique"></div>
+        </section>
+        <div class="moitie">
+          <section class="bloc">
+            <header><h2>Face au marché</h2><span class="doux petit">versements retirés</span></header>
+            <div id="marcheChiffres"></div>
+            <div class="graphe" id="perfChart"></div>
+          </section>
+          <section class="bloc">
+            <header><h2>Indicateurs</h2></header>
+            <div id="indicateurs"></div>
+          </section>
+        </div>
+        <section class="bloc">
+          <header><h2>Ce qui arrive</h2></header>
+          <div class="chemin" id="echeances"></div>
+        </section>
+      </div>
+    </section>
+
+    <!-- ======================================================== supports -->
+    <section class="view" id="view-supports"><div class="page">
+      <nav class="choix sous" data-sub="supports" aria-label="Sections">
+        <button data-p="lignes">Lignes</button>
+        <button data-p="allocation">Allocation</button>
+        <button data-p="structure" id="subStruct">Produit structuré</button>
+      </nav>
+
+      <div class="panel" data-panel="supports:lignes">
+        <section class="bloc">
+          <header>
+            <h2 id="supportsTitle">Supports</h2><span class="pousse"></span>
+            <button class="btn mac" id="addLineBtn">Ajouter un support</button>
+          </header>
+          <div id="carotte"></div>
+          <table class="fixe etages" id="linesTable">
+            <colgroup>
+              <col style="width:25%" /><col style="width:10%" /><col style="width:7%" /><col style="width:8.5%" />
+              <col style="width:8.5%" /><col style="width:8.5%" /><col style="width:10.5%" /><col style="width:9%" />
+              <col style="width:8%" /><col class="mac" style="width:5%" />
+            </colgroup>
+            <thead><tr>
+              <th class="sortable" data-s="nom">Support</th>
+              <th class="sortable" data-s="valeur">Valeur</th>
+              <th class="sortable" data-s="poids">Poids</th>
+              <th>Parts</th><th>Cours</th><th>Revient</th>
+              <th class="sortable" data-s="perfPct">Gain</th>
+              <th>Évolution</th><th>Cours du</th><th class="mac"><span class="lecteur">Modifier</span></th>
+            </tr></thead>
+            <tbody id="linesBody"></tbody>
+            <tfoot id="linesFoot"></tfoot>
+          </table>
+          <p class="note" id="supportsNote" hidden></p>
+        </section>
+      </div>
+
+      <div class="panel" data-panel="supports:allocation">
+        <section class="bloc" id="blocCible">
+          <header><h2>Prévu et réel</h2><span class="doux petit" id="cibleNote"></span></header>
+          <table class="fixe etages" id="cibleTable">
+            <colgroup><col style="width:36%" /><col style="width:10%" /><col style="width:10%" /><col style="width:11%" /><col style="width:15%" /><col style="width:10%" /><col style="width:8%" /></colgroup>
+            <thead><tr><th>Support</th><th>Cible</th><th>Réel</th><th>Écart</th><th></th><th>Volatilité</th><th>Risque</th></tr></thead>
+            <tbody id="cibleBody"></tbody>
+          </table>
+          <p class="note" id="cibleAlerte"></p>
+        </section>
+
+        <section class="bloc" id="cardReeq">
+          <header><h2>Revenir à la cible</h2></header>
+          <label class="coche"><input type="checkbox" id="reeqTout" /> Inclure les SCPI et le produit structuré</label>
+          <div class="moitie">
+            <div><h3>À vendre</h3><div id="reeqVente"></div></div>
+            <div><h3>À acheter</h3><div id="reeqAchat"></div></div>
+          </div>
+          <p class="note" id="reeqNote"></p>
+        </section>
+      </div>
+
+      <div class="panel" data-panel="supports:structure">
+        <section class="bloc" id="cardStruct">
+          <header><h2 id="structTitre">Produit structuré</h2><span class="pousse"></span><button class="btn mac" id="structEdit">Paramètres</button></header>
+          <div class="deux">
+            <div class="graphe" id="structChart"></div>
+            <div id="structRows"></div>
+          </div>
+          <p class="note" id="structNote"></p>
+        </section>
+      </div>
+    </div></section>
+
+    <!-- ====================================================== projection -->
+    <section class="view" id="view-projection">
+      <div class="ciel futur" id="cielFutur">
+        <div class="ciel-texte">
+          <div class="ciel-quand" id="projTitre"></div>
+          <div class="grand" id="projValeur"></div>
+          <div class="ciel-sous"><span id="projHeadNote"></span></div>
+        </div>
+        <div class="terrain" id="projChart"></div>
+      </div>
+      <div class="page">
+      <nav class="choix sous" data-sub="projection" aria-label="Sections">
+        <button data-p="capital">Capital</button>
+        <button data-p="retraits">Retraits et impôts</button>
+        <button data-p="frais">Frais</button>
+      </nav>
+
+      <div class="panel" data-panel="projection:capital">
+        <div class="deux">
+          <div>
+          <section class="bloc">
+            <header><h2>Trois scénarios</h2></header>
+            <table class="scenarios">
+              <thead><tr><th>Scénario</th><th>Par an</th><th>Valeur</th><th>Face au versé</th></tr></thead>
+              <tbody id="scenarios"></tbody>
+            </table>
+          </section>
+        <section class="bloc" id="cardObjectif">
+          <header><h2>Mon objectif</h2><span class="doux petit">scénario central, au versement choisi</span></header>
+          <div class="moitie">
+            <div class="champs">
+              <div class="champ"><label for="objMontant">Montant visé (€)</label><input type="number" inputmode="decimal" id="objMontant" min="0" step="1000" placeholder="50 000" /></div>
+              <div class="champ"><label for="objDate">À quelle date</label><input type="date" id="objDate" /></div>
+            </div>
+            <div id="objRows"></div>
+          </div>
+        </section>
+          </div>
+          <section class="bloc">
+            <header><h2>Hypothèses</h2></header>
+            <div class="curseur"><div><label for="sHorizon">Horizon</label><output id="vHorizon"></output></div><input type="range" id="sHorizon" min="1" max="40" step="1" /></div>
+            <div class="curseur"><div><label for="sMensuel">Versement mensuel</label><output class="montant" id="vMensuel"></output></div><input type="range" id="sMensuel" min="0" max="1500" step="25" /></div>
+            <div class="curseur"><div><label for="sBas">Rendement prudent</label><output id="vBas"></output></div><input type="range" id="sBas" min="-4" max="10" step="0.1" /></div>
+            <div class="curseur"><div><label for="sCentral">Rendement central</label><output id="vCentral"></output></div><input type="range" id="sCentral" min="0" max="12" step="0.1" /></div>
+            <div class="curseur"><div><label for="sHaut">Rendement favorable</label><output id="vHaut"></output></div><input type="range" id="sHaut" min="0" max="16" step="0.1" /></div>
+            <div class="row"><span class="k">Frais de gestion</span><span class="v libre" id="vFrais"></span></div>
+            <div class="row"><span class="k">Frais sur chaque versement</span><span class="v libre" id="vFraisEntree"></span></div>
+          </section>
+        </div>
+      </div>
+
+      <div class="panel" data-panel="projection:retraits">
+        <div class="moitie">
+          <section class="bloc">
+            <header><h2>Simuler un retrait</h2><span class="doux petit" id="retraitNote"></span></header>
+            <div class="champs">
+              <div class="champ"><label for="retMontant">Montant retiré (€)</label><input type="number" inputmode="decimal" id="retMontant" min="0" step="100" /></div>
+              <div class="champ"><label for="retDate">Date du retrait</label><input type="date" id="retDate" /></div>
+            </div>
+            <div id="retRows"></div>
+          </section>
+          <section class="bloc">
+            <header><h2>Si je retire tout</h2><span class="doux petit" id="fiscDateNote"></span></header>
+            <div id="fiscRows"></div>
+            <p class="note" id="fiscNote"></p>
+          </section>
+        </div>
+        <section class="bloc">
+          <header><h2>Retirer sans impôt après 8 ans</h2><span class="doux petit" id="planNote"></span></header>
+          <div id="planRows"></div>
+          <p class="note" id="planConseil"></p>
+        </section>
+      </div>
+
+      <div class="panel" data-panel="projection:frais">
+        <section class="bloc">
+          <header><h2>Ce que coûtent les frais</h2><span class="doux petit" id="fraisHorizonNote"></span></header>
+          <div class="moitie">
+            <div id="fraisRows"></div>
+            <div class="graphe" id="fraisChart"></div>
+          </div>
+          <p class="note" id="fraisConseil"></p>
+        </section>
+        <div class="moitie">
+          <section class="bloc">
+            <header><h2>Frais d'entrée</h2></header>
+            <div id="entreeRows"></div>
+          </section>
+          <section class="bloc">
+            <header><h2>Face à un contrat en ligne</h2></header>
+            <div class="champs">
+              <div class="champ"><label for="cmpEntree">Entrée (%)</label><input type="number" inputmode="decimal" id="cmpEntree" min="0" max="5" step="0.1" /></div>
+              <div class="champ"><label for="cmpUC">UC (%/an)</label><input type="number" inputmode="decimal" id="cmpUC" min="0" max="3" step="0.05" /></div>
+              <div class="champ"><label for="cmpEuro">Euros (%/an)</label><input type="number" inputmode="decimal" id="cmpEuro" min="0" max="3" step="0.05" /></div>
+            </div>
+            <div id="cmpRows"></div>
+          </section>
+        </div>
+        <p class="note" id="entreeConseil"></p>
+      </div>
+      </div>
+    </section>
+
+    <!-- ======================================================== réglages -->
+    <section class="view" id="view-reglages"><div class="page">
+      <div class="moitie">
+        <div>
+          <section class="bloc">
+            <header><h2>Affichage</h2></header>
+            <div class="ligne-champ"><label for="rTheme">Apparence</label>
+              <select id="rTheme"><option value="auto">Comme l'appareil</option><option value="light">Claire</option><option value="dark">Sombre</option></select></div>
+          </section>
+
+          <section class="bloc tel">
+            <header><h2>Sur cet iPhone</h2></header>
+            <div class="row"><span class="k">Dernier envoi du Mac</span><span class="v libre" id="telPublie">—</span></div>
+            <div class="row"><span class="k">Cours relevés</span><span class="v libre" id="telCours">—</span></div>
+            <p class="note">Les versements, les rachats et la grille de frais se modifient sur le Mac. Il envoie les chiffres ici, chiffrés, à chaque changement et à chaque actualisation.</p>
+            <div class="actions"><button class="btn" id="verrouBtn">Verrouiller</button></div>
+            <p class="note">Verrouiller efface la clé et la copie des chiffres gardées sur cet iPhone. Il faudra retaper le mot de passe.</p>
+          </section>
+
+          <section class="bloc mac">
+            <header><h2>Contrat</h2></header>
+            <div class="ligne-champ"><label for="cNom">Nom</label><input type="text" id="cNom" /></div>
+            <div class="ligne-champ"><label for="cAssureur">Assureur</label><input type="text" id="cAssureur" /></div>
+            <div class="ligne-champ"><label for="cNumero">Numéro</label><input type="text" id="cNumero" /></div>
+            <div class="ligne-champ"><label for="cOuverture">Ouvert le</label><input type="date" id="cOuverture" /></div>
+          </section>
+
+          <section class="bloc mac">
+            <header><h2>Frais</h2></header>
+            <div class="ligne-champ"><label for="rMode">Mode de gestion</label>
+              <select id="rMode"><option value="mandat">Mandat d'arbitrage</option><option value="libre">Gestion libre</option></select></div>
+            <div class="ligne-champ"><label for="rFraisUC">Gestion des UC (%/an)</label><input type="number" id="rFraisUC" min="0" max="5" step="0.05" /></div>
+            <div class="ligne-champ"><label for="rFraisEuro">Gestion du fonds € (%/an)</label><input type="number" id="rFraisEuro" min="0" max="5" step="0.05" /></div>
+            <div class="ligne-champ"><label for="rFraisEntree">Sur chaque versement (%)</label><input type="number" id="rFraisEntree" min="0" max="10" step="0.1" /></div>
+            <div class="ligne-champ"><label for="rFraisArb">Arbitrage (%)</label><input type="number" id="rFraisArb" min="0" max="5" step="0.05" /></div>
+            <label class="coche"><input type="checkbox" id="rDeces" /> Garantie décès accidentel souscrite (+0,14 %/an)</label>
+            <div class="row total"><span class="k">Taux de gestion effectif</span><span class="v libre" id="fraisEffectif"></span></div>
+            <p class="note" id="fraisNote"></p>
+          </section>
+
+          <section class="bloc mac">
+            <header><h2>Fiscalité et fonds en euros</h2></header>
+            <div class="ligne-champ"><label for="rRendEuro">Rendement du fonds € (%/an)</label>
+              <div><input type="number" id="rRendEuro" min="0" max="8" step="0.05" /><span class="aide" id="aConfirmer">À confirmer : ce taux ne figure pas sur tes documents.</span></div></div>
+            <div class="ligne-champ"><label for="rFoyer">Situation</label>
+              <select id="rFoyer"><option value="seul">Célibataire, abattement 4 600 €</option><option value="couple">Marié ou pacsé, abattement 9 200 €</option></select></div>
+          </section>
+
+          <section class="bloc mac">
+            <header><h2>Mes données</h2></header>
+            <p class="note" id="dataPath"></p>
+            <div class="actions">
+              <button class="btn" id="revealBtn">Ouvrir le dossier</button>
+              <button class="btn" id="backupsBtn">Sauvegardes</button>
+              <button class="btn" id="exportBtn">Exporter</button>
+              <button class="btn" id="importBtn">Importer</button>
+              <button class="btn danger" id="resetBtn">Repartir de zéro</button>
+            </div>
+            <p class="note">Une copie est gardée chaque jour et avant tout import, les 40 plus récentes.</p>
+          </section>
+        </div>
+
+        <div class="mac">
+          <section class="bloc">
+            <header><h2>Versements et rachats</h2><span class="pousse"></span>
+              <button class="btn" id="addVersBtn">Versement</button><button class="btn" id="addRachatBtn">Rachat</button></header>
+            <div class="ligne-champ"><label for="vpMontant">Prélèvement mensuel (€)</label><input type="number" id="vpMontant" min="0" step="10" /></div>
+            <div class="ligne-champ"><label for="vpJour">Le … du mois</label><input type="number" id="vpJour" min="1" max="31" step="1" /></div>
+            <div class="ligne-champ"><label for="vpDepuis">Depuis le</label><input type="date" id="vpDepuis" /></div>
+            <label class="coche"><input type="checkbox" id="vpActif" /> Prélèvement actif<span class="pousse"></span><span class="doux petit" id="vpInfo"></span></label>
+            <label class="coche"><input type="checkbox" id="vpSaut" /> Je ne verse pas ce mois-ci<span class="pousse"></span><span class="doux petit" id="vpSautInfo"></span></label>
+            <div class="defile" id="mouvRows"></div>
+          </section>
+
+          <section class="bloc">
+            <header><h2>Historique de valeur</h2><span class="pousse"></span>
+              <button class="btn" id="releveBtn">Importer un relevé PDF</button><button class="btn" id="addHistBtn">Ajouter</button>
+              <input type="file" id="releveFile" accept="application/pdf,.pdf" hidden /></header>
+            <div class="defile" id="histRows"></div>
+          </section>
+
+          <section class="bloc">
+            <header><h2>Actualisation automatique</h2></header>
+            <label class="coche"><input type="checkbox" id="autoActif" /> À 9 h 30 et 19 h 30, même app fermée</label>
+            <p class="note" id="autoInfo"></p>
+          </section>
+
+          <section class="bloc">
+            <header><h2>iPhone</h2><span class="pousse"></span><button class="btn" id="pubBtn">Envoyer maintenant</button></header>
+            <div class="row"><span class="k">Dernier envoi</span><span class="v long" id="pubInfo">—</span></div>
+            <div class="ligne-champ"><label for="pubMdp">Mot de passe</label><div><input type="password" id="pubMdp" autocomplete="new-password" /><span class="aide" id="pubMdpNote" hidden>Le mot de passe actuel fait moins de 12 caractères. Il marche, un plus long protège mieux.</span></div></div>
+            <div class="actions"><button class="btn fort" id="pubLien">Installer sur l'iPhone</button><button class="btn" id="pubRenouveler">Changer le lien</button></div>
+            <p class="note">Tes chiffres quittent ce Mac déjà chiffrés. Pour les lire, il faut le lien secret et le mot de passe : l'un sans l'autre ne sert à rien.</p>
+          </section>
+        </div>
+      </div>
+    </div></section>
+  </main>
+</div>
+
+<div id="toast" role="status"></div>
+
+<dialog id="modal" aria-labelledby="modalTitle">
+  <header><h3 id="modalTitle"></h3></header>
+  <div id="modalBody"></div>
+  <footer>
+    <button class="btn" id="modalCancel">Annuler</button>
+    <button class="btn fort" id="modalOk">Enregistrer</button>
+  </footer>
+</dialog>
+
+<script src="web.js"></script>
+<script src="charts.js"></script>
+<script src="paysage.js"></script>
+<script src="calculs.js"></script>
+<script src="vues.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
